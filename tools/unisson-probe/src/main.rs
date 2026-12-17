@@ -179,12 +179,21 @@ async fn join(
         println!("jeton : {token}");
     }
     let mut view = ServerView::from_welcome(&welcome);
+    let voice = |c: &&unisson_protocol::ChannelInfo| c.kind == unisson_protocol::ChannelKind::Voice;
     let channel = match &user.channel {
         Some(name) => view
-            .channel_by_name(name)
-            .with_context(|| format!("salon « {name} » introuvable"))?
+            .channels
+            .iter()
+            .filter(voice)
+            .find(|c| c.name.eq_ignore_ascii_case(name))
+            .with_context(|| format!("salon vocal « {name} » introuvable"))?
             .clone(),
-        None => view.channels.first().context("aucun salon sur ce serveur")?.clone(),
+        None => view
+            .channels
+            .iter()
+            .find(voice)
+            .context("aucun salon vocal sur ce serveur")?
+            .clone(),
     };
     conn.send(ClientMessage::JoinChannel { channel: channel.id });
     let deadline = Instant::now() + Duration::from_secs(5);

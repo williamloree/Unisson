@@ -279,8 +279,13 @@ export function hue(name: string): number {
   return h;
 }
 
+// Mots ignorés pour les initiales : « Guilde des Lucioles » donne « GL ».
+const SMALL_WORDS = new Set(["de", "des", "du", "la", "le", "les", "l", "d", "et", "the", "of", "and"]);
+
 export function initials(name: string): string {
-  const parts = name.split(/[\s._-]+/).filter(Boolean);
+  const all = name.split(/[\s._'’-]+/).filter(Boolean);
+  const significant = all.filter((w) => !SMALL_WORDS.has(w.toLowerCase()));
+  const parts = significant.length ? significant : all;
   const s = parts.length > 1 ? parts[0][0] + parts[1][0] : name.slice(0, 2);
   return s.toUpperCase();
 }
