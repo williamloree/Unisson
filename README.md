@@ -11,6 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/williamloree/Unisson/releases/latest"><img src="https://img.shields.io/github/v/release/williamloree/Unisson?style=flat-square&color=3ee6a8&label=version&include_prereleases" alt="Version"></a>
+  <a href="https://github.com/williamloree/Unisson/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/williamloree/Unisson/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-Apache%202.0-33c3d6?style=flat-square" alt="Licence Apache 2.0"></a>
   <img src="https://img.shields.io/badge/Rust-000000?style=flat-square&logo=rust&logoColor=white" alt="Rust">
   <img src="https://img.shields.io/badge/Tauri%202-24C8D8?style=flat-square&logo=tauri&logoColor=white" alt="Tauri 2">
