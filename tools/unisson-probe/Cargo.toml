@@ -1,0 +1,18 @@
+[package]
+name = "unisson-probe"
+description = "Client Unisson en ligne de commande : test de voix et banc de charge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+unisson-protocol.workspace = true
+unisson-client.workspace = true
+unisson-audio.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+sysinfo = { version = "0.30", default-features = false }

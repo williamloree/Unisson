@@ -1,0 +1,27 @@
+[package]
+name = "unisson-server"
+description = "Serveur Unisson et sa CLI d'administration"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "unisson-server"
+path = "src/main.rs"
+
+[dependencies]
+unisson-protocol.workspace = true
+unisson-config.workspace = true
+unisson-server-core.workspace = true
+anyhow.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+tracing-appender.workspace = true
+serde_json.workspace = true
+time.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

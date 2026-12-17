@@ -1,0 +1,4 @@
+# libopus est compilé via CMake ; son CMakeLists déclare une version minimale
+# que les CMake récents (>= 4) refusent sans cette dérogation.
+[env]
+CMAKE_POLICY_VERSION_MINIMUM = "3.5"

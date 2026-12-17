@@ -1,0 +1,11 @@
+/target
+node_modules/
+/apps/desktop/dist/
+/apps/desktop/src-tauri/gen/
+# Données locales d'un serveur de test
+/config.toml
+/data/
+/backups/
+*.db
+*.db-wal
+*.db-shm

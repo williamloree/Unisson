@@ -1,0 +1,36 @@
+[Unit]
+Description=Serveur vocal Unisson
+Documentation=https://github.com/williamloree/unisson/blob/main/docs/installation/server.md
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=unisson
+Group=unisson
+WorkingDirectory=/var/lib/unisson
+ExecStart=/usr/local/bin/unisson-server --config /etc/unisson/config.toml start
+# SIGTERM déclenche un arrêt propre (déconnexion des clients, fermeture de la base).
+KillSignal=SIGTERM
+TimeoutStopSec=15
+Restart=on-failure
+RestartSec=3
+
+# Durcissement
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+ReadWritePaths=/var/lib/unisson
+ReadOnlyPaths=/etc/unisson
+
+[Install]
+WantedBy=multi-user.target

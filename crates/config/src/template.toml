@@ -1,0 +1,59 @@
+# Configuration du serveur Unisson.
+# Les chemins relatifs sont résolus depuis le dossier de ce fichier.
+# Vérifier après modification : unisson-server check-config
+
+[server]
+# Nom affiché dans les clients.
+name = "Serveur Unisson"
+# Adresse et port UDP d'écoute (QUIC). Ouvrir ce port UDP dans le pare-feu.
+bind = "0.0.0.0:9987"
+# Message affiché à la connexion.
+motd = "Bienvenue !"
+# Base de données, certificat, journaux et fichier d'état.
+data_dir = "data"
+# Nombre maximal de clients connectés simultanément.
+max_clients = 200
+
+[auth]
+# Crée un compte à la première connexion d'un nom inconnu.
+allow_registration = true
+# Mot de passe à fournir pour s'inscrire. Vide : inscription libre.
+registration_password = ""
+# Rôle attribué aux nouveaux comptes : guest, member ou admin.
+default_role = "member"
+# Validité des jetons « se souvenir de moi », en jours.
+token_lifetime_days = 30
+
+[voice]
+# Débit Opus maximal accepté, en bits/s (6000 à 510000).
+max_bitrate = 64000
+
+[media]
+# Envoi d'images (PNG, JPEG, GIF, WebP) dans les salons textuels.
+images = true
+# Taille maximale d'une image, en Mio (1 à 100).
+max_upload_mb = 8
+uploads_per_minute = 10
+
+[limits]
+max_clients_per_ip = 8
+# Au-delà, les tentatives de connexion de cette IP sont refusées une minute.
+auth_failures_per_minute = 10
+control_messages_per_second = 20
+# 50 paquets/s correspondent à une trame de 20 ms : garder une marge.
+voice_packets_per_second = 120
+max_channels = 200
+
+[tls]
+# Laisser commentés pour utiliser le certificat auto-signé généré dans data/tls.
+# cert = "/etc/unisson/fullchain.pem"
+# key = "/etc/unisson/privkey.pem"
+
+[log]
+# error, warn, info, debug ou trace.
+level = "info"
+# Dossier des journaux. Commenté : data/logs.
+# dir = "logs"
+# Rotation : daily, hourly ou never.
+rotation = "daily"
+max_files = 14

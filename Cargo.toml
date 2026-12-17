@@ -1,0 +1,66 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/protocol",
+    "crates/config",
+    "crates/audio",
+    "crates/client",
+    "crates/server",
+    "services/unisson-server",
+    "tools/unisson-probe",
+    "apps/desktop/src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+repository = "https://github.com/williamloree/unisson"
+rust-version = "1.89"
+
+[workspace.dependencies]
+unisson-protocol = { path = "crates/protocol" }
+unisson-config = { path = "crates/config" }
+unisson-audio = { path = "crates/audio" }
+unisson-client = { path = "crates/client" }
+unisson-server-core = { path = "crates/server" }
+
+anyhow = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "0.8"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "io-util", "signal", "fs"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+tracing-appender = "0.2"
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring", "log"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "logging", "tls12"] }
+rcgen = "0.13"
+sha2 = "0.10"
+hex = "0.4"
+rand = "0.8"
+argon2 = "0.5"
+rusqlite = { version = "0.32", features = ["bundled", "backup"] }
+clap = { version = "4", features = ["derive", "env"] }
+opus = "0.3"
+cpal = "0.15"
+nnnoiseless = { version = "0.5", default-features = false }
+parking_lot = "0.12"
+time = { version = "0.3", features = ["formatting", "macros"] }
+tempfile = "3"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+# Opus et le débruitage sont trop lents sans optimisation, même en développement.
+[profile.dev.package.audiopus_sys]
+opt-level = 3
+
+[profile.dev.package.nnnoiseless]
+opt-level = 3
+
+[profile.dev.package.argon2]
+opt-level = 3
