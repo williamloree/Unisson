@@ -1,9 +1,10 @@
 name: Release
 
-# Pousser un tag « v0.1.0 » crée une release en brouillon avec :
-# - les installeurs du client (Windows .msi/.exe, macOS .dmg, Linux .AppImage/.deb) ;
+# Un tag « vX.Y.Z » (créé par scripts/release.ps1) produit une release en brouillon avec :
+# - les installeurs signés du client (Windows .msi/.exe, macOS .dmg, Linux .AppImage/.deb) ;
+# - latest.json, consulté par les clients installés pour proposer la mise à jour ;
 # - le serveur et la sonde pour Windows, Linux et macOS.
-# Relisez le brouillon sur GitHub, puis publiez-le.
+# Les clients ne voient la nouvelle version qu'une fois le brouillon publié sur GitHub.
 
 on:
   push:
@@ -11,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Tag existant à publier (ex. v0.1.0)"
+        description: "Tag existant à construire (ex. v0.1.0)"
         required: true
 
 permissions:
@@ -32,19 +33,26 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ env.TAG }}
+      - name: Notes de version (depuis le CHANGELOG)
+        run: |
+          v="${TAG#v}"
+          awk -v v="$v" '/^## \[/ { p = index($0, "[" v "]") > 0; next } /^\[[^]]+\]: / { p = 0 } p' CHANGELOG.md > notes.md
+          {
+            echo
+            echo "---"
+            echo "**Client** : téléchargez l'installeur de votre système ci-dessous. Les versions déjà installées proposent la mise à jour d'elles-mêmes."
+            echo
+            echo "**Serveur** : archive \`unisson-server-*\` de votre système, puis le [guide d'installation](https://github.com/williamloree/Unisson/blob/main/docs/installation/server.md)."
+          } >> notes.md
+          cat notes.md
       - id: release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.TAG }}
           name: Unisson ${{ env.TAG }}
+          body_path: notes.md
           draft: true
-          prerelease: ${{ startsWith(env.TAG, 'v0.') }}
-          body: |
-            Voir le [journal des versions](https://github.com/williamloree/Unisson/blob/main/CHANGELOG.md).
-
-            **Client** : téléchargez l'installeur de votre système ci-dessous.
-            **Serveur** : archive `unisson-server-*` correspondant à votre système, puis suivez le
-            [guide d'installation](https://github.com/williamloree/Unisson/blob/main/docs/installation/server.md).
+          prerelease: false
 
   desktop:
     name: Client (${{ matrix.platform }})
@@ -77,9 +85,13 @@ jobs:
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Clé de signature des mises à jour (secret du dépôt, voir docs/releasing.md).
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: apps/desktop
           releaseId: ${{ needs.create-release.outputs.id }}
+          includeUpdaterJson: true
 
   server:
     name: Serveur (${{ matrix.name }})
