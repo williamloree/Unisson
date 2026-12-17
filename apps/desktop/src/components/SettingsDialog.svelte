@@ -3,6 +3,7 @@
   import { api, type Appearance, type AudioSettings, type DeviceList } from "../lib/api";
   import Icon from "../lib/Icon.svelte";
   import { keyLabel, store } from "../lib/store.svelte";
+  import { updates } from "../lib/updates.svelte";
   import Modal from "./Modal.svelte";
 
   let { tab: initialTab }: { tab: "audio" | "appearance" | "about" } = $props();
@@ -80,6 +81,20 @@
       window.addEventListener("mousedown", onMouse, true);
     });
   }
+
+  let checked = $state(false);
+  async function checkUpdates() {
+    await updates.check(false);
+    checked = true;
+  }
+  const updateStatus = $derived.by(() => {
+    if (updates.phase === "available" || updates.phase === "downloading") {
+      return `Version ${updates.version} disponible.`;
+    }
+    if (updates.phase === "error") return `Vérification impossible : ${updates.error}`;
+    if (checked && updates.phase === "idle") return "Vous avez la dernière version.";
+    return updates.lastCheck ? `Dernière vérification : ${updates.lastCheck.toLocaleTimeString("fr-FR")}` : "";
+  });
 
   const level = $derived(store.activity?.level_db ?? -100);
   const toPct = (db: number) => Math.max(0, Math.min(100, ((db + 80) / 80) * 100));
@@ -203,9 +218,19 @@
     </label>
   {:else}
     <div class="about">
-      <p><strong>Unisson</strong> 0.1.0 — communication vocale open source, auto-hébergeable.</p>
+      <p><strong>Unisson</strong> {updates.current} — communication vocale open source, auto-hébergeable.</p>
+      <div class="row">
+        <button class="btn" disabled={updates.phase === "checking"} onclick={checkUpdates}>
+          <Icon name="download" size={16} />
+          {updates.phase === "checking" ? "Recherche…" : "Rechercher des mises à jour"}
+        </button>
+        <small class="note" aria-live="polite">{updateStatus}</small>
+      </div>
       <p>Voix Opus 48 kHz, transport QUIC chiffré (TLS 1.3), réduction de bruit RNNoise.</p>
-      <p class="note">Distribué sous licence Apache 2.0.</p>
+      {#if updates.phase === "available"}
+        <button class="btn primary" onclick={() => updates.install()}>Installer la version {updates.version}</button>
+      {/if}
+      <p class="note">Distribué sous licence Apache 2.0. Les mises à jour sont vérifiées au lancement puis toutes les 6 heures.</p>
       {#if store.snapshot.fingerprint}
         <p class="note">Certificat du serveur actuel :<br /><code>{store.snapshot.fingerprint}</code></p>
       {/if}

@@ -8,6 +8,7 @@
   import Stage from "./components/Stage.svelte";
   import Toasts from "./components/Toasts.svelte";
   import TrustDialog from "./components/TrustDialog.svelte";
+  import UpdateBanner from "./components/UpdateBanner.svelte";
   import UserPopover from "./components/UserPopover.svelte";
 
   const dialog = $derived(store.dialog);
@@ -42,6 +43,7 @@
   <SettingsDialog tab={dialog.tab} />
 {/if}
 
+<UpdateBanner />
 <Toasts />
 
 <style>

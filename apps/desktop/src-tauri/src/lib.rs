@@ -298,6 +298,9 @@ pub fn run() {
         .init();
 
     tauri::Builder::default()
+        // Mises à jour signées depuis les releases GitHub (voir docs/releasing.md).
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_process::init())
         .setup(|tauri_app| {
             let dir = tauri_app.path().app_config_dir()?;
             let app = App::new(tauri_app.handle().clone(), dir.join("settings.json"));

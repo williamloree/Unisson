@@ -89,6 +89,10 @@ Ouvrez le **port UDP 9987**, puis donnez à vos membres l'adresse du serveur et 
 
 Ensuite, Unisson se reconnecte tout seul au lancement et vous ramène dans votre dernier salon.
 
+**Mises à jour** : Unisson vérifie les nouvelles versions au lancement puis toutes les 6 heures, et
+propose « Mettre à jour » dans un bandeau. Les paquets sont signés et vérifiés avant installation.
+Côté mainteneurs, une version se publie en une commande : voir [docs/releasing.md](docs/releasing.md).
+
 ## Ce que vous voyez
 
 | À l'écran | Signification |

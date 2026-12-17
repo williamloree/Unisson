@@ -30,6 +30,7 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "createUpdaterArtifacts": true,
     "category": "SocialNetworking",
     "shortDescription": "Communication vocale open source pour joueurs et communautés",
     "license": "Apache-2.0",
@@ -45,6 +46,13 @@
     },
     "windows": {
       "nsis": { "installMode": "currentUser", "languages": ["French", "English"] }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEI0MERDNzVFN0UyN0M2QjkKUldTNXhpZCtYc2NOdElEdEgvajlXV09WYzR0TzFFWFo3ankvS1pCUmdXY3huUjJyYXU1NXZrdmEK",
+      "endpoints": ["https://github.com/williamloree/Unisson/releases/latest/download/latest.json"],
+      "windows": { "installMode": "passive" }
     }
   }
 }

@@ -5,8 +5,6 @@ Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) ; le
 
 ## [Non publié]
 
-## [0.1.0] — 2026-12-17
-
 Première version : le MVP décrit dans le cahier des charges, plus les salons textuels.
 
 ### Voix
@@ -32,9 +30,11 @@ Première version : le MVP décrit dans le cahier des charges, plus les salons t
 ### Client desktop
 - Tauri 2 + Svelte 5 : thèmes sombre et clair, taille du texte, mode fenêtre réduite.
 - Reconnexion automatique, retour au dernier salon, connexion automatique au lancement.
+- Mises à jour automatiques : vérification au lancement puis toutes les 6 heures, bandeau
+  « Mettre à jour », téléchargement signé et redémarrage.
 
 ### Outils
 - `unisson-probe` : test de voix (tonalité ou micro), écoute, envoi de messages, banc de charge.
+- `scripts/release.ps1` : publication d'une version en une commande.
 
-[Non publié]: https://github.com/williamloree/Unisson/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/williamloree/Unisson/releases/tag/v0.1.0
+[Non publié]: https://github.com/williamloree/Unisson/commits/main
