@@ -1,0 +1,128 @@
+name: Release
+
+# Pousser un tag « v0.1.0 » crée une release en brouillon avec :
+# - les installeurs du client (Windows .msi/.exe, macOS .dmg, Linux .AppImage/.deb) ;
+# - le serveur et la sonde pour Windows, Linux et macOS.
+# Relisez le brouillon sur GitHub, puis publiez-le.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag existant à publier (ex. v0.1.0)"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  CMAKE_POLICY_VERSION_MINIMUM: "3.5"
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  create-release:
+    name: Brouillon de release
+    runs-on: ubuntu-latest
+    outputs:
+      id: ${{ steps.release.outputs.id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - id: release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: Unisson ${{ env.TAG }}
+          draft: true
+          prerelease: ${{ startsWith(env.TAG, 'v0.') }}
+          body: |
+            Voir le [journal des versions](https://github.com/williamloree/Unisson/blob/main/CHANGELOG.md).
+
+            **Client** : téléchargez l'installeur de votre système ci-dessous.
+            **Serveur** : archive `unisson-server-*` correspondant à votre système, puis suivez le
+            [guide d'installation](https://github.com/williamloree/Unisson/blob/main/docs/installation/server.md).
+
+  desktop:
+    name: Client (${{ matrix.platform }})
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [windows-latest, macos-latest, ubuntu-22.04]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libasound2-dev libx11-dev libxi-dev libxtst-dev \
+            libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/desktop/package-lock.json
+      - name: Dépendances de l'interface
+        working-directory: apps/desktop
+        run: npm ci
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          releaseId: ${{ needs.create-release.outputs.id }}
+
+  server:
+    name: Serveur (${{ matrix.name }})
+    needs: create-release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: windows-x86_64, os: windows-latest, ext: .exe }
+          - { name: linux-x86_64, os: ubuntu-22.04, ext: "" }
+          - { name: macos-arm64, os: macos-latest, ext: "" }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Dépendances système (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake libasound2-dev libx11-dev libxi-dev libxtst-dev
+      - name: Compilation
+        run: cargo build --release -p unisson-server -p unisson-probe
+      - name: Archive
+        shell: bash
+        run: |
+          dir="unisson-server-${TAG}-${{ matrix.name }}"
+          mkdir "$dir"
+          cp "target/release/unisson-server${{ matrix.ext }}" "target/release/unisson-probe${{ matrix.ext }}" "$dir/"
+          cp README.md LICENSE CHANGELOG.md "$dir/"
+          cp -r docs/installation "$dir/"
+          cp packaging/systemd/unisson-server.service "$dir/"
+          if [ "${{ runner.os }}" = "Windows" ]; then
+            7z a "$dir.zip" "$dir" > /dev/null
+            echo "ASSET=$dir.zip" >> "$GITHUB_ENV"
+          else
+            tar czf "$dir.tar.gz" "$dir"
+            echo "ASSET=$dir.tar.gz" >> "$GITHUB_ENV"
+          fi
+      - name: Ajout à la release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "$TAG" "$ASSET" --clobber

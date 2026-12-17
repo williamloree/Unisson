@@ -1,4 +1,6 @@
 /target
+# Autorisations personnelles de Claude Code (jamais publiées)
+.claude/settings.local.json
 node_modules/
 /apps/desktop/dist/
 /apps/desktop/src-tauri/gen/
